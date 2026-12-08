@@ -243,7 +243,38 @@ const SIGNATURE = [['v20', 'interieur', N('Canapé cadre teck', 'Sofa met teakfr
   ['v11', 'exterieur', N('Fauteuils lounge', 'Loungefauteuils', 'Lounge armchairs')], ['v25', 'interieur', N('Canapé courbe', 'Gebogen sofa', 'Curved sofa')]];
 
 /* ---------- gabarit ---------- */
+/* Descriptions meta (2026-12-08, audit SEO) : 120-160 caracteres pour Google.
+   Elles remplacent seulement la balise description ; le texte visible de la page ne change pas.
+   Une page absente d'ici garde sa description d'origine. */
+const META = {
+  fr: {
+    exterieur: 'Canapés, salons lounge et tables pour terrasse, jardin et bord de piscine : assises profondes, tissus techniques et teck massif, faits pour durer.',
+    showroom: 'Showroom Initium³ près de Bruxelles : comparez les tissus, les finitions de teck et les compositions modulables de nos collections intérieur et extérieur.',
+    news: 'Distinctions, salons, presse : les dernières nouvelles d’Initium³, maison belge de mobilier hybride pensé pour l’intérieur comme pour l’extérieur.',
+    agents: 'Architectes, décorateurs, revendeurs, hôtels et restaurants : trouvez l’agent Initium³ de votre pays, ou écrivez directement à notre siège.',
+    pro: 'Espace réservé aux architectes, décorateurs, revendeurs et hôteliers : prix professionnels avec code d’accès et demandes de commande en ligne.',
+    mentions: 'Mentions légales d’Initium³ : éditeur du site, hébergement, réalisation, propriété intellectuelle et prix de la maison belge de mobilier.',
+    confidentialite: 'Confidentialité et cookies chez Initium³ : données collectées, vérification du numéro de TVA, accès, durée de conservation et vos droits.',
+  },
+  nl: {
+    showroom: 'Showroom van Initium³ bij Brussel: vergelijk stoffen, teakafwerkingen en modulaire opstellingen van onze binnen- en buitencollecties.',
+    news: 'Onderscheidingen, beurzen, pers: het laatste nieuws van Initium³, Belgisch huis voor hybride meubelen voor binnen én buiten.',
+    agents: 'Architecten, decorateurs, verdelers, hotels en restaurants: vind de Initium³-agent in uw land, of schrijf rechtstreeks naar ons hoofdkantoor.',
+    pro: 'Voorbehouden aan architecten, decorateurs, verdelers en horeca: professionele prijzen met toegangscode en bestelaanvragen via de catalogus.',
+    mentions: 'Juridische informatie van Initium³: uitgever van de site, hosting, realisatie, intellectuele eigendom en prijzen van het Belgische meubelhuis.',
+    confidentialite: 'Privacy en cookies bij Initium³: welke gegevens we verzamelen, controle van het btw-nummer, wie toegang heeft, bewaartermijn en uw rechten.',
+  },
+  en: {
+    news: 'Awards, fairs, press: the latest news from Initium³, the Belgian house of hybrid furniture designed for indoors and outdoors alike.',
+    agents: 'Architects, interior designers, resellers, hotels and restaurants: find the Initium³ agent for your country, or write to our head office.',
+    pro: 'Reserved for architects, interior designers, resellers and hospitality: trade prices with your access code and order requests from the catalogue.',
+    mentions: 'Legal notice for Initium³: website publisher, hosting, website credits, intellectual property and prices of the Belgian furniture house.',
+    confidentialite: 'Privacy and cookies at Initium³: what data we collect and why, VAT number check, who can see it, how long we keep it and your rights.',
+  },
+};
+
 function page(lg, cle, { titre, description, corps, clair = false, jsonld = [], apres = '' }) {
+  description = (META[lg] && META[lg][cle]) || description;
   const t = T[lg];
   const ici = chemin(lg, cle);
   const r = '../'.repeat(ici.split('/').filter(Boolean).length);
