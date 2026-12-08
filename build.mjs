@@ -385,7 +385,7 @@ for (const lg of LANGUES) {
 </section>
 
 <section class="intro" id="intro">
-  <h2 class="intro-titre reveler">${t.introTitre}</h2>
+  <h1 class="intro-titre reveler">${t.introTitre}</h1>
   <div class="intro-colonnes">
     <div class="intro-gauche reveler">
       <p>${t.introA}</p>
@@ -527,7 +527,7 @@ for (const lg of LANGUES) {
     </figure>`;
   };
   pages.push([lg, 'telechargements', {
-    titre: `${X[lg].telechargements} — ${NOM}`,
+    titre: `${{ fr: 'Téléchargements : tissus et fiches techniques', nl: 'Downloads: stoffen en technische fiches', en: 'Downloads: fabrics and technical sheets' }[lg]} — ${NOM}`,
     description: X[lg].dlIntro,
     clair: true,
     corps: (r, lien) => `
@@ -556,7 +556,7 @@ for (const lg of LANGUES) {
   /* NEWS (Olivier, 10/11) : articles de _source/nouveautes.mjs, du plus recent au plus ancien */
   const dateLongue = (d) => new Intl.DateTimeFormat({ fr: 'fr-BE', nl: 'nl-BE', en: 'en-GB' }[lg], d.length === 7 ? { month: 'long', year: 'numeric' } : { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date((d.length === 7 ? d + '-15' : d) + 'T12:00:00Z'));
   pages.push([lg, 'news', {
-    titre: `${X[lg].news} — ${NOM}`,
+    titre: `${X[lg].evtsTitre} — ${NOM}`,
     description: X[lg].newsIntro,
     clair: true,
     jsonld: NEWS.map((a) => ({ '@context': 'https://schema.org', '@type': 'NewsArticle', headline: a.titre[lg], datePublished: a.date, description: a.chapo[lg],
@@ -686,7 +686,7 @@ document.querySelectorAll('[data-filtre]').forEach(function (b) {
 
   /* CONTACT */
   pages.push([lg, 'contact', {
-    titre: `Contact — ${NOM}`,
+    titre: `${t.contactTitre} — ${NOM}`,
     description: t.contactTexte,
     clair: true,
     corps: () => `
