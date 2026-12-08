@@ -253,6 +253,10 @@ function page(lg, cle, { titre, description, corps, clair = false, jsonld = [], 
   const dl = `<a href="${lien(lg, 'telechargements')}">${X[lg].telechargements}</a>`;
   const navHaut = univers + dl + `<a href="${lien(lg, 'news')}">${X[lg].news}</a>`;
   const alternates = LANGUES.map((l) => `<link rel="alternate" hreflang="${l}" href="${URL_SITE}${chemin(l, cle)}">`).join('\n');
+  // Fil d'Ariane pour Google (audit SEO du 08/12) : Accueil > page, sur toutes les pages sauf l'accueil.
+  if (cle) jsonld = [...jsonld, { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: NOM, item: URL_SITE + chemin(lg, null) },
+    { '@type': 'ListItem', position: 2, name: titre.split(' — ')[0], item: URL_SITE + ici }] }];
   const langues = LANGUES.map((l) => l === lg ? `<span aria-current="true">${l.toUpperCase()}</span>` : `<a href="${lien(l, cle)}" hreflang="${l}" lang="${l}" title="${T[l].langue}">${l.toUpperCase()}</a>`).join('');
 
   return `<!DOCTYPE html>
