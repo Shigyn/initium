@@ -17,6 +17,16 @@
     // Les noms ecrits en francais
     [/Lampadaire solaire teck/g, 'Lampadaire solaire en teck', 'Solar vloerlamp in teak', 'Solar teak floor lamp'],
     [/Lampadaire solaire alu/g, 'Lampadaire solaire en alu', 'Solar vloerlamp in alu', 'Solar aluminium floor lamp'],
+    // Les choix d'un modele (19/12) : la valeur entiere, dans le bon ordre des mots
+    [/^White Brown Ceramic$/i, 'Céramique blanc-brun', 'Keramiek wit-bruin', 'White-brown ceramic'],
+    [/^White Gray Ceramic$/i, 'Céramique blanc-gris', 'Keramiek wit-grijs', 'White-grey ceramic'],
+    [/^Black Ceramic$/i, 'Céramique noire', 'Zwart keramiek', 'Black ceramic'],
+    [/^Alu light beige$/i, 'Alu beige clair', 'Alu lichtbeige', 'Light beige aluminium'],
+    [/^Chinon table$/, 'Chinon Table', 'Chinon Tafel', 'Chinon Table'],
+    [/^Lampadaire solaire$/, 'Lampadaire solaire', 'Solar vloerlamp', 'Solar floor lamp'],
+    [/^Tapis$/, 'Tapis', 'Tapijt', 'Rug'],
+    [/^Rond\b/, 'Rond', 'Rond', 'Round'],
+    [/^Carré(?=\s)/, 'Carré', 'Vierkant', 'Square'],
     [/Tapis (\d)/g, 'Tapis $1', 'Tapijt $1', 'Rug $1'],
     [/modulable \(1, 2 et 3 places \+ pouf\)/g, 'modulable (1, 2 et 3 places + pouf)', 'modulair (1-, 2- en 3-zits + poef)', 'modular (1-, 2- and 3-seater + pouf)'],
     // Les dimensions

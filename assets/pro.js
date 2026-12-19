@@ -13,6 +13,9 @@
   var lire = function (k) { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
   var ecrire = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} };
   var session = lire('in-pro'), panier = lire('in-pro-panier') || [], produits = [], filtre = '';
+  // Les modeles a choix (assets/modeles.js) : une carte par modele, le prix suit le choix.
+  var G = window.IN_MODELES, cartes = [], ensembles = {}, etats = {};
+  var dire = function (t) { return window.IN_MOTS.texte(t, T.langue); };
 
   // Les refus du serveur sont des codes courts, traduits ici.
   var MESSAGES = { code: T.codeFaux, trop: T.trop, champs: T.champs };
@@ -71,6 +74,8 @@
       produits = (j.produits || []).map(function (p) {
         return Object.assign({}, p, { brut: p.nom + ' ' + p.details, nom: M.texte(p.nom, T.langue), details: M.texte(p.details, T.langue), rubrique: M.rubrique(p.rubrique, T.langue) });
       });
+      cartes = G.cartes(produits); etats = {}; ensembles = {};
+      (j.modeles || []).forEach(function (m) { if (m.photo) ensembles[m.nom] = m.photo; });
       session.societe = j.societe; ecrire('in-pro', session);
       panier = panier.filter(function (l) { return produits.some(function (p) { return p.id === l.id; }); });
       dessiner();
@@ -97,29 +102,47 @@
     rubs.sort(function (a, b) { return !a ? 1 : !b ? -1 : a.localeCompare(b, T.langue); });
     $('[data-rubs]').innerHTML = rubs.length > 1 ? '<button type="button" data-rub=""' + (rubrique ? '' : ' class="on"') + '>' + esc(T.tout) + '</button>' +
       rubs.filter(Boolean).map(function (r) { return '<button type="button" data-rub="' + esc(r) + '"' + (rubrique === r ? ' class="on"' : '') + '>' + esc(r) + '</button>'; }).join('') : '';
-    var q = filtre.toLowerCase(), l = produits.filter(function (p) { return (!rubrique || p.rubrique === rubrique) && (!q || (p.nom + ' ' + p.details + ' ' + p.reference + ' ' + p.brut).toLowerCase().indexOf(q) !== -1); });
+    var q = filtre.toLowerCase();
+    var trouve = function (p) { return (p.nom + ' ' + p.details + ' ' + p.reference + ' ' + p.brut + ' ' + (p.modele || '') + ' ' + dire(p.modele)).toLowerCase().indexOf(q) !== -1; };
+    var l = cartes.filter(function (c) {
+      if (rubrique ? c.rubrique !== rubrique : !c.principale) return false;
+      // Une recherche precise (reference, tissu) montre le modele sur la version trouvee.
+      c.vise = null;
+      if (!q) return true;
+      if (trouve(c.modele ? c.modele.fiche(choixDe(c)).p : c.depart)) return true;
+      c.vise = c.modele && c.modele.fiches.filter(trouve)[0];
+      if (c.vise) delete etats[c.cle];
+      return !!c.vise;
+    });
     if (!l.length) { $('[data-grille]').innerHTML = '<p class="pro-attente">' + esc(T.aucun) + '</p>'; return; }
     $('[data-grille]').innerHTML = rubs.map(function (r) {
-      var lot = l.filter(function (p) { return (p.rubrique || '') === r; });
+      var lot = l.filter(function (c) { return c.rubrique === r; });
       if (!lot.length) return '';
       return (r && !rubrique ? '<h2 class="pro-rub-titre">' + esc(r) + '</h2>' : '') + '<div class="pro-grille-produits">' + lot.map(fiche).join('') + '</div>';
     }).join('');
   }
-  function fiche(p) {
-      var dans = panier.some(function (x) { return x.id === p.id; });
-      return '<article class="pro-fiche">' +
-        '<div class="pro-photo">' + (p.photos[0] ? '<img src="' + esc(p.photos[0]) + '" alt="' + esc(p.nom) + '" loading="lazy" data-principale>' : '') + '</div>' +
-        (p.photos.length > 1 ? '<div class="pro-vignettes">' + p.photos.map(function (u, i) { return '<button type="button" data-vignette="' + esc(u) + '"' + (i ? '' : ' class="on"') + '><img src="' + esc(u) + '" alt="" loading="lazy"></button>'; }).join('') + '</div>' : '') +
-        '<h3>' + esc(p.nom) + '</h3>' +
-        (p.details ? '<p class="pro-details">' + esc(p.details) + '</p>' : '') +
+  function choixDe(c) { return etats[c.cle] || c.modele.choixDe(c.vise || c.depart); }
+  function fiche(c) { return '<article class="pro-fiche" data-cle="' + esc(c.cle) + '">' + contenu(c) + '</article>'; }
+  function contenu(c) {
+      var m = c.modele, choix = m && choixDe(c), r = m ? m.fiche(choix) : { p: c.depart, exacte: true }, p = r.p;
+      var titre = m ? dire(m.nom) : p.nom, ens = m && ensembles[m.nom];
+      // La photo d'ensemble tant que rien n'est choisi, puis celle de la version.
+      var photos = !ens ? p.photos : etats[c.cle] || c.vise || !c.principale ? p.photos.concat(ens) : [ens].concat(p.photos);
+      var sur = r.exacte ? '' : G.texte(m, choix, T, dire);
+      var dans = panier.some(function (x) { return x.id === p.id && (x.choix || '') === sur; });
+      return '<div class="pro-photo">' + (photos[0] ? '<img src="' + esc(photos[0]) + '" alt="' + esc(titre) + '" loading="lazy" data-principale>' : '') + '</div>' +
+        (photos.length > 1 ? '<div class="pro-vignettes">' + photos.map(function (u, i) { return '<button type="button" data-vignette="' + esc(u) + '"' + (i ? '' : ' class="on"') + '><img src="' + esc(u) + '" alt="" loading="lazy"></button>'; }).join('') + '</div>' : '') +
+        '<h3>' + esc(titre) + '</h3>' +
+        (m ? G.boutons(m, choix, T, dire, esc) : '') +
+        (r.exacte ? '' : '<p class="choix-note">' + esc(T.aConfirmer) + '</p>') +
+        (p.details && r.exacte ? '<p class="pro-details">' + esc(p.details) + '</p>' : '') +
         (p.reference ? '<p class="pro-ref">' + esc(T.ref) + ' ' + esc(p.reference) + '</p>' : '') +
         '<div class="pro-prix">' + (p.prix_pro_cents != null
           // Seulement le prix d'achat pro HT : plus de prix public (Olivier, 31/10).
           ? '<span><small>' + esc(T.pro) + '</small><b>' + prix(p.prix_pro_cents) + '</b></span>'
           : '<span><b>' + esc(T.surDemande) + '</b></span>') + '</div>' +
         '<div class="pro-ajout"><label><span class="sr">' + esc(T.qte) + '</span><input type="number" min="1" max="999" value="1" data-qte></label>' +
-          '<button type="button" class="bouton" data-ajouter="' + p.id + '">' + esc(dans ? T.ajoute + ' ✓' : T.ajouter) + '</button></div>' +
-      '</article>';
+          '<button type="button" class="bouton" data-ajouter="' + p.id + '" data-choix="' + esc(sur) + '">' + esc(dans ? T.ajoute + ' ✓' : T.ajouter) + '</button></div>';
   }
 
   function majBarre() {
@@ -133,8 +156,10 @@
     var total = 0;
     var lignes = panier.map(function (l, i) {
       var p = produits.filter(function (x) { return x.id === l.id; })[0]; if (!p) return '';
+      var c = cartes.filter(function (x) { return x.modele && x.modele.fiches.indexOf(p) !== -1; })[0];
+      var version = l.choix || (c ? G.texte(c.modele, c.modele.choixDe(p), T, dire) : '');
       if (p.prix_pro_cents != null) total += p.prix_pro_cents * l.qte;
-      return '<li><span>' + l.qte + ' × ' + esc(p.nom) + (p.reference ? ' <small>' + esc(p.reference) + '</small>' : '') + '</span>' +
+      return '<li><span>' + l.qte + ' × ' + esc(c ? dire(c.modele.nom) : p.nom) + (p.reference ? ' <small>' + esc(p.reference) + '</small>' : '') + (version ? '<br><small>' + esc(version) + '</small>' : '') + '</span>' +
         '<span>' + (p.prix_pro_cents != null ? prix(p.prix_pro_cents * l.qte) : esc(T.surDemande)) + ' <button type="button" class="pro-lien" data-retirer="' + i + '">' + esc(T.retirer) + '</button></span></li>';
     }).join('');
     var fond = document.createElement('div'); fond.className = 'pro-fond';
@@ -167,6 +192,16 @@
     if (t.closest('[data-ouvrir]')) { ouvrirDemande(); return; }
     var rb = t.closest('[data-rub]');
     if (rb) { rubrique = rb.getAttribute('data-rub'); grille(); return; }
+    var ax = t.closest('[data-axe]');
+    if (ax) {
+      var bloc = ax.closest('[data-cle]'), cle = bloc.getAttribute('data-cle'), c = cartes.filter(function (x) { return x.cle === cle; })[0];
+      var axe = ax.getAttribute('data-axe'), valeur = ax.getAttribute('data-valeur'), nb = $('[data-qte]', bloc).value;
+      etats[cle] = c.modele.choisir(choixDe(c), axe, valeur);
+      bloc.innerHTML = contenu(c);
+      $('[data-qte]', bloc).value = nb;
+      G.refocus(bloc, axe, valeur);
+      return;
+    }
     var v = t.closest('[data-vignette]');
     if (v) {
       var fiche = v.closest('.pro-fiche');
@@ -176,9 +211,9 @@
     }
     var a = t.closest('[data-ajouter]');
     if (a) {
-      var id = a.getAttribute('data-ajouter'), qte = Math.max(1, Math.min(999, parseInt($('[data-qte]', a.parentNode).value, 10) || 1));
-      var l = panier.filter(function (x) { return x.id === id; })[0];
-      if (l) l.qte += qte; else panier.push({ id: id, qte: qte });
+      var id = a.getAttribute('data-ajouter'), sur = a.getAttribute('data-choix') || '', qte = Math.max(1, Math.min(999, parseInt($('[data-qte]', a.parentNode).value, 10) || 1));
+      var l = panier.filter(function (x) { return x.id === id && (x.choix || '') === sur; })[0];
+      if (l) l.qte += qte; else panier.push(sur ? { id: id, qte: qte, choix: sur } : { id: id, qte: qte });
       ecrire('in-pro-panier', panier);
       a.textContent = T.ajoute + ' ✓';
       majBarre();

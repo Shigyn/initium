@@ -128,9 +128,29 @@
     var l = []; donnees.produits.forEach(function (p) { if (p.rubrique && l.indexOf(p.rubrique) === -1) l.push(p.rubrique); });
     return l.sort(function (a, b) { return a.localeCompare(b, 'fr'); });
   }
+  /* Les modeles (14/12) : plusieurs produits sur une seule carte du site.
+     Ici on change la photo d'ensemble ; le reste se regle dans chaque produit. */
+  var modelesOuverts = false;
+  function valeurs(champ) {
+    var l = []; donnees.produits.forEach(function (p) { if (p[champ] && l.indexOf(p[champ]) === -1) l.push(p[champ]); });
+    return l.sort(function (a, b) { return a.localeCompare(b, 'fr'); });
+  }
+  function photoModele(nom) { return ((donnees.modeles || []).filter(function (m) { return m.nom === nom; })[0] || {}).photo || ''; }
+  function vueModeles() {
+    var l = valeurs('modele');
+    if (!l.length) return '';
+    return '<details class="g-modeles"' + (modelesOuverts ? ' open' : '') + '><summary>Photos d’ensemble des modèles (' + l.length + ')</summary>' +
+      '<p class="g-aide">Un modèle regroupe plusieurs produits sur une seule carte du site : le client voit la photo d’ensemble, puis choisit la taille, le plateau, les pieds, la finition.</p>' +
+      '<div class="g-produits">' + l.map(function (nom) {
+        var lot = donnees.produits.filter(function (p) { return p.modele === nom; }), ph = photoModele(nom), vue = ph || lot[0].urls[0];
+        return '<div class="g-modele"><span class="g-vignette">' + (vue ? '<img src="' + esc(vue) + '" alt="" loading="lazy">' : '') + '</span>' +
+          '<span class="g-produit-txt"><b>' + esc(nom) + '</b><small>' + lot.length + ' produit' + (lot.length > 1 ? 's' : '') + (ph ? '' : ' · photo du 1er produit') + '</small>' +
+          '<label class="g-ajout-photo"><span>Changer la photo</span><input type="file" accept="image/*" data-photo-modele="' + esc(nom) + '" hidden></label></span></div>';
+      }).join('') + '</div></details>';
+  }
   function vueCatalogue() {
     var q = recherche.toLowerCase(), rs = rubriques();
-    var l = donnees.produits.filter(function (p) { return (!rubriqueVue || (rubriqueVue === '__sans' ? !p.rubrique : p.rubrique === rubriqueVue)) && (!q || (p.nom + ' ' + p.reference + ' ' + p.details).toLowerCase().indexOf(q) !== -1); });
+    var l = donnees.produits.filter(function (p) { return (!rubriqueVue || (rubriqueVue === '__sans' ? !p.rubrique : p.rubrique === rubriqueVue)) && (!q || (p.nom + ' ' + p.reference + ' ' + p.details + ' ' + (p.modele || '')).toLowerCase().indexOf(q) !== -1); });
     // Range par rubrique (comme le site), puis dans l'ordre choisi avec les fleches.
     l = l.map(function (p, i) { return [p, i]; }).sort(function (a, b) {
       var ra = rs.indexOf(a[0].rubrique), rb = rs.indexOf(b[0].rubrique);
@@ -140,6 +160,7 @@
       '<div class="g-rubriques"><button type="button" data-rub=""' + (rubriqueVue ? '' : ' class="on"') + '>Toutes (' + donnees.produits.length + ')</button>' +
         rs.map(function (r) { var n = donnees.produits.filter(function (p) { return p.rubrique === r; }).length; return '<button type="button" data-rub="' + esc(r) + '"' + (rubriqueVue === r ? ' class="on"' : '') + '>' + esc(r) + ' (' + n + ')</button>'; }).join('') +
         (donnees.produits.some(function (p) { return !p.rubrique; }) ? '<button type="button" data-rub="__sans"' + (rubriqueVue === '__sans' ? ' class="on"' : '') + '>Sans rubrique</button>' : '') + '</div>' +
+      vueModeles() +
       '<div class="g-produits">' + l.map(function (p) {
         return '<div class="g-ligne"><button type="button" class="g-produit' + (p.visible ? '' : ' g-masque') + '" data-produit="' + p.id + '">' +
           '<span class="g-vignette">' + (p.urls[0] ? '<img src="' + esc(p.urls[0]) + '" alt="" loading="lazy">' : '') + '</span>' +
@@ -175,6 +196,14 @@
       '<label>Nom<input name="nom" required value="' + esc(p.nom) + '"></label>' +
       '<label>Rubrique (Canapés, Tables… ou un nouveau nom pour en créer une)<input name="rubrique" list="g-liste-rubriques" value="' + esc(p.rubrique || '') + '"></label>' +
       '<datalist id="g-liste-rubriques">' + rubriques().map(function (r) { return '<option value="' + esc(r) + '">'; }).join('') + '</datalist>' +
+      '<fieldset class="g-choix"><legend>Modèle et choix du client</legend><p class="g-aide">Même modèle = une seule carte sur le site. Laissez vide pour un produit seul.</p>' +
+      '<label>Modèle (ex. Seville)<input name="modele" list="g-l-modele" value="' + esc(p.modele || '') + '"></label><div class="deux">' +
+      [['taille', 'Taille'], ['plateau', 'Couleur du plateau'], ['pieds', 'Pieds'], ['finition', 'Finition (tissu, couleur)']].map(function (c) {
+        return '<label>' + c[1] + '<input name="' + c[0] + '" list="g-l-' + c[0] + '" value="' + esc(p[c[0]] || '') + '"></label>';
+      }).join('') + '</div>' +
+      ['modele', 'taille', 'plateau', 'pieds', 'finition'].map(function (k) {
+        return '<datalist id="g-l-' + k + '">' + valeurs(k).map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>';
+      }).join('') + '</fieldset>' +
       '<label>Détails (dimensions, matériaux, tissu…)<textarea name="details" rows="5">' + esc(p.details) + '</textarea></label>' +
       '<label>Référence<input name="reference" value="' + esc(p.reference) + '"></label>' +
       '<div class="deux"><label>Prix public HT (€, pour vous, non affiché)<input name="public" type="number" step="0.01" min="0" value="' + en(p.prix_public_cents) + '"></label>' +
@@ -211,7 +240,8 @@
     form.addEventListener('submit', function (e) {
       e.preventDefault();
       var c = function (v) { return v === '' ? null : Math.round(parseFloat(v) * 100); };
-      appel('produit_enregistrer', { id: id || '', nom: form.nom.value, rubrique: form.rubrique.value, details: form.details.value, reference: form.reference.value,
+      appel('produit_enregistrer', { id: id || '', nom: form.nom.value, rubrique: form.rubrique.value,
+        modele: form.modele.value, taille: form.taille.value, plateau: form.plateau.value, pieds: form.pieds.value, finition: form.finition.value, details: form.details.value, reference: form.reference.value,
         prix_public_cents: c(form.public.value), prix_pro_cents: c(form.pro.value), visible: form.visible.checked, photos: photos.map(function (x) { return x.chemin; }) })
         .then(function () { f.remove(); charger(); }).catch(function (x) { alert(x.message); });
     });
@@ -257,7 +287,16 @@
     }
     if ((b = t.closest('[data-produit]'))) { editer(b.getAttribute('data-produit')); return; }
   });
+  app.addEventListener('toggle', function (e) { if (e.target.matches('.g-modeles')) modelesOuverts = e.target.open; }, true);
   app.addEventListener('change', function (e) {
+    var pm = e.target.closest('[data-photo-modele]');
+    if (pm && pm.files[0]) {
+      pm.previousElementSibling.textContent = 'Envoi…';
+      reduire(pm.files[0]).then(function (b64) { return appel('photo', { type: 'image/jpeg', donnees: b64 }); })
+        .then(function (j) { return appel('modele_photo', { nom: pm.getAttribute('data-photo-modele'), photo: j.url }); })
+        .then(charger).catch(function (x) { alert(x.message); pm.previousElementSibling.textContent = 'Changer la photo'; });
+      return;
+    }
     var c = e.target.closest('[data-traitee]');
     if (c) appel('demande_traitee', { id: c.getAttribute('data-traitee'), valeur: c.checked }).then(charger);
     var m = e.target.closest('[data-msg-traite]');

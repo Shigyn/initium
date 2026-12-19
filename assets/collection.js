@@ -10,21 +10,22 @@
   var T = window.IN_COLLECTION || {};
   var C = window.LOCWEB_CONFIG || {};
   var M = window.IN_MOTS || { texte: function (t) { return String(t || ''); }, rubrique: function (r) { return r; } };
-  var lg = T.langue || 'fr';
+  var lg = T.langue || 'fr', G = window.IN_MODELES;
+  var dire = function (t) { return M.texte(t, lg); };
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var produits = [], rubrique = '';
+  var produits = [], cartes = [], ensembles = {}, rubrique = '';
 
   // Une seule lecture par visite (10 min) : la page ne rappelle pas le serveur a chaque clic.
   function charger() {
     try {
-      var c = JSON.parse(sessionStorage.getItem('in-collection') || 'null');
-      if (c && Date.now() - c.t < 600000) return Promise.resolve(c.p);
+      var c = JSON.parse(sessionStorage.getItem('in-collection-2') || 'null');
+      if (c && Date.now() - c.t < 600000) return Promise.resolve(c.j);
     } catch (e) {}
     return fetch(C.supabaseUrl + '/functions/v1/in-pro', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'collection' }) })
       .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
       .then(function (j) {
-        try { sessionStorage.setItem('in-collection', JSON.stringify({ t: Date.now(), p: j.produits || [] })); } catch (e) {}
-        return j.produits || [];
+        try { sessionStorage.setItem('in-collection-2', JSON.stringify({ t: Date.now(), j: j })); } catch (e) {}
+        return j;
       });
   }
 
@@ -36,7 +37,8 @@
     }).filter(function (l) { return l.val; });
     var dim = lignes.filter(function (l) { return l.dim; })[0];
     return { id: p.id, nom: M.texte(p.nom, lg), rubrique: M.rubrique(p.rubrique, lg) || '', reference: p.reference || '',
-      photos: p.photos || [], lignes: lignes, sous: dim ? dim.val : '',
+      photos: p.photos || [], lignes: lignes,
+      modele: p.modele || '', taille: p.taille || '', plateau: p.plateau || '', pieds: p.pieds || '', finition: p.finition || '', sous: dim ? dim.val : '',
       // Brussels Balthazar 2026, 3e place « Love at first sight » : le canape Olwen (Olivier, 10/11).
       prime: /olwen/i.test(p.nom) && /sofa|canap/i.test(p.nom) };
   }
@@ -51,48 +53,71 @@
     grille();
   }
   function grille() {
-    var l = produits.filter(function (p) { return !rubrique || p.rubrique === rubrique; });
+    // « Tout » : un modele n'apparait qu'une fois. Dans une rubrique : s'il y a une piece.
+    var l = cartes.filter(function (c) { return rubrique ? c.rubrique === rubrique : c.principale; });
     // « Tout » : range par rubrique (un nouveau luminaire va avec les luminaires, pas a la fin).
     var rubs = [];
     produits.forEach(function (p) { if (rubs.indexOf(p.rubrique) === -1) rubs.push(p.rubrique); });
     l = l.map(function (p, i) { return [p, i]; }).sort(function (a, b) { return rubs.indexOf(a[0].rubrique) - rubs.indexOf(b[0].rubrique) || a[1] - b[1]; }).map(function (x) { return x[0]; });
-    zone.querySelector('[data-grille]').innerHTML = l.map(function (p) {
+    zone.querySelector('[data-grille]').innerHTML = l.map(function (c) {
+      var p = c.depart, m = c.modele, nom = m ? dire(m.nom) : p.nom, photo = (m && c.principale && ensembles[m.nom]) || p.photos[0];
       return '<a class="col-carte" href="#p-' + esc(p.id) + '" data-fiche="' + esc(p.id) + '">' +
-        '<span class="col-photo">' + (p.photos[0] ? '<img src="' + esc(p.photos[0]) + '" alt="' + esc(p.nom) + '" loading="lazy" decoding="async">' : '') + '</span>' +
+        '<span class="col-photo">' + (photo ? '<img src="' + esc(photo) + '" alt="' + esc(nom) + '" loading="lazy" decoding="async">' : '') + '</span>' +
         (p.prime && T.badge ? '<span class="col-badge">' + esc(T.badge) + '</span>' : '') +
-        '<span class="col-nom">' + esc(p.nom) + '</span>' +
-        '<span class="col-sous">' + esc(p.sous || p.rubrique) + '</span>' +
+        '<span class="col-nom">' + esc(nom) + '</span>' +
+        '<span class="col-sous">' + esc((m && resume(m)) || p.sous || p.rubrique) + '</span>' +
         '<span class="col-plus" aria-hidden="true"></span>' +
       '</a>';
     }).join('');
+  }
+
+  // Sous le nom d'un modele : « 4 tailles · 2 choix de pieds · 3 finitions ».
+  function resume(m) {
+    return m.axes.map(function (a) {
+      var n = m.fiches.map(function (p) { return p[a]; }).filter(function (v, i, t) { return v && t.indexOf(v) === i; }).length;
+      return n > 1 ? n + ' ' + T.pluriels[a] : '';
+    }).filter(Boolean).join(' · ');
   }
 
   /* ---------- la fiche d'une piece ---------- */
   var fiche = document.createElement('dialog');
   fiche.className = 'col-fiche';
   document.body.appendChild(fiche);
-  function ouvrir(id) {
+  var courant = null; // le modele ouvert et les choix faits
+  function ouvrir(id, ensemble) {
     var p = produits.filter(function (x) { return x.id === id; })[0];
     if (!p) return;
-    var demande = p.nom + (p.reference ? ' (' + T.ref + ' ' + p.reference + ')' : '');
-    fiche.setAttribute('aria-label', p.nom);
+    var c = cartes.filter(function (x) { return x.modele && x.modele.fiches.indexOf(p) !== -1; })[0];
+    courant = c ? { m: c.modele, choix: c.modele.choixDe(p) } : null;
+    montrer(p, true, ensemble);
+  }
+  // ensemble : la photo d'ensemble d'abord (a l'ouverture) ; ensuite, celle de la version choisie.
+  function montrer(p, exacte, ensemble) {
+    var id = p.id, m = courant && courant.m, titre = m ? dire(m.nom) : p.nom;
+    var photoEns = m && ensembles[m.nom], photos = (photoEns ? [photoEns] : []).concat(p.photos);
+    var premiere = photoEns && !ensemble && p.photos.length ? 1 : 0;
+    var demande = (m ? titre + ' – ' + G.texte(m, courant.choix, T, dire) : p.nom) + (p.reference ? ' (' + T.ref + ' ' + p.reference + ')' : '');
+    fiche.setAttribute('aria-label', titre);
     fiche.innerHTML =
       '<button type="button" class="col-fermer" data-fermer aria-label="' + esc(T.fermer) + '"></button>' +
       '<div class="col-fiche-corps">' +
         '<div class="col-galerie">' +
-          '<div class="col-galerie-grande">' + (p.photos[0] ? '<img src="' + esc(p.photos[0]) + '" alt="' + esc(p.nom) + '" data-grande>' : '') + '</div>' +
-          (p.photos.length > 1 ? '<div class="col-vignettes">' + p.photos.map(function (u, i) {
-            return '<button type="button" data-vignette="' + esc(u) + '" aria-pressed="' + (i === 0) + '"><img src="' + esc(u) + '" alt=""></button>';
+          '<div class="col-galerie-grande">' + (photos[0] ? '<img src="' + esc(photos[premiere]) + '" alt="' + esc(titre) + '" data-grande>' : '') + '</div>' +
+          (photos.length > 1 ? '<div class="col-vignettes">' + photos.map(function (u, i) {
+            return '<button type="button" data-vignette="' + esc(u) + '" aria-pressed="' + (i === premiere) + '"><img src="' + esc(u) + '" alt=""></button>';
           }).join('') + '</div>' : '') +
         '</div>' +
         '<div class="col-infos">' +
           '<p class="col-fil">' + esc(T.titre) + (p.rubrique ? ' · ' + esc(p.rubrique) : '') + '</p>' +
-          '<h2>' + esc(p.nom) + '</h2>' +
+          '<h2>' + esc(titre) + '</h2>' +
           (p.prime && T.badge ? '<p class="col-badge col-badge-fiche">' + esc(T.badge) + ' · Love at first sight</p>' : '') +
+          (m ? G.boutons(m, courant.choix, T, dire, esc) : '') +
+          (exacte ? '' : '<p class="choix-note">' + esc(T.aConfirmer) + '</p>') +
           '<dl class="col-carac">' +
             (p.rubrique ? '<div><dt>' + esc(T.categorie) + '</dt><dd>' + esc(p.rubrique) + '</dd></div>' : '') +
             (p.reference ? '<div><dt>' + esc(T.ref) + '</dt><dd>' + esc(p.reference) + '</dd></div>' : '') +
-            p.lignes.map(function (l) { return '<div><dt>' + esc(l.cle) + '</dt><dd>' + esc(l.val) + '</dd></div>'; }).join('') +
+            // Combinaison sans fiche a elle : on ne recopie pas les couleurs de la version voisine.
+            p.lignes.filter(function (l) { return exacte || l.dim; }).map(function (l) { return '<div><dt>' + esc(l.cle) + '</dt><dd>' + esc(l.val) + '</dd></div>'; }).join('') +
           '</dl>' +
           '<a class="lien-maj" href="' + esc(zone.getAttribute('data-contact')) + '?piece=' + encodeURIComponent(demande) + '">' + esc(T.infos) + '</a>' +
           '<p class="col-pro-note">' + esc(T.prixPro) + ' <a href="' + esc(zone.getAttribute('data-pro')) + '">' + esc(T.espacePro) + '</a></p>' +
@@ -109,6 +134,16 @@
   });
   fiche.addEventListener('click', function (e) {
     if (e.target === fiche || e.target.closest('[data-fermer]')) { fermer(); return; }
+    var b = e.target.closest('[data-axe]');
+    if (b && courant) {
+      var axe = b.getAttribute('data-axe'), valeur = b.getAttribute('data-valeur'), haut = fiche.scrollTop;
+      courant.choix = courant.m.choisir(courant.choix, axe, valeur);
+      var r = courant.m.fiche(courant.choix);
+      montrer(r.p, r.exacte);
+      fiche.scrollTop = haut;
+      G.refocus(fiche, axe, valeur);
+      return;
+    }
     var v = e.target.closest('[data-vignette]');
     if (v) {
       fiche.querySelector('[data-grande]').src = v.getAttribute('data-vignette');
@@ -125,11 +160,13 @@
       return;
     }
     var a = e.target.closest('[data-fiche]');
-    if (a) { e.preventDefault(); ouvrir(a.getAttribute('data-fiche')); }
+    if (a) { e.preventDefault(); ouvrir(a.getAttribute('data-fiche'), true); }
   });
 
-  charger().then(function (liste) {
-    produits = liste.map(preparer);
+  charger().then(function (j) {
+    produits = (j.produits || []).map(preparer);
+    (j.modeles || []).forEach(function (m) { if (m.photo) ensembles[m.nom] = m.photo; });
+    cartes = G.cartes(produits);
     if (!produits.length) { zone.innerHTML = '<p class="pro-attente">' + esc(T.erreur) + '</p>'; return; }
     dessiner();
     var m = location.hash.match(/^#p-(.+)$/);

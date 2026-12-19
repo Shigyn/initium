@@ -65,3 +65,12 @@ body.gestion { background: var(--sable) }
 .g-rubriques { display: flex; flex-wrap: wrap; gap: 6px }
 .g-rubriques button { border: 1px solid var(--pierre); background: #fff; padding: 8px 14px; font: 500 12.5px var(--police); cursor: pointer }
 .g-rubriques button.on { background: var(--noir); border-color: var(--noir); color: #fff }
+
+/* Modeles et choix (2026-12-19) */
+.g-modeles { background: #fff; padding: 14px 18px }
+.g-modeles summary { cursor: pointer; font-weight: 500; font-size: 14px }
+.g-modeles .g-aide { margin: 12px 0 }
+.g-modele { display: grid; grid-template-columns: 64px 1fr; gap: 12px; align-items: center; padding: 8px; border: 1px solid #f0ece5 }
+.g-modele .g-ajout-photo { font-size: 13px; text-transform: none; letter-spacing: 0 }
+.g-choix { border: 1px solid var(--pierre); padding: 16px; margin: 0; display: grid; gap: 14px; min-width: 0 }
+.g-choix legend { padding: 0 8px; font-size: 13px; font-weight: 500 }

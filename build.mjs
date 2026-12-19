@@ -187,6 +187,19 @@ const PRO = {
     attente: 'Thank you! We are checking your request and will email you your personal code very shortly.', erreur: 'Something went wrong. Please try again in a moment.' },
 };
 
+/* Les choix d'un modele (assets/modeles.js, 2026-12-19), communs a la collection et a l'espace pro. */
+const CHOIX = {
+  fr: { taille: 'Taille', plateau: 'Plateau', pieds: 'Pieds', finition: 'Finition',
+    pluriels: { taille: 'tailles', plateau: 'plateaux', pieds: 'choix de pieds', finition: 'finitions' },
+    aConfirmer: 'Combinaison sur demande : la photo montre une version proche, disponibilité à confirmer avec Initium³.' },
+  nl: { taille: 'Afmeting', plateau: 'Blad', pieds: 'Poten', finition: 'Afwerking',
+    pluriels: { taille: 'afmetingen', plateau: 'bladen', pieds: 'soorten poten', finition: 'afwerkingen' },
+    aConfirmer: 'Combinatie op aanvraag: de foto toont een gelijkaardige versie, beschikbaarheid te bevestigen met Initium³.' },
+  en: { taille: 'Size', plateau: 'Top', pieds: 'Legs', finition: 'Finish',
+    pluriels: { taille: 'sizes', plateau: 'tops', pieds: 'leg options', finition: 'finishes' },
+    aConfirmer: 'Combination on request: the photo shows a similar version, availability to be confirmed with Initium³.' },
+};
+
 /* ---------- la collection publique (2026-11-05) : textes de assets/collection.js ---------- */
 const COLL = {
   fr: { tout: 'Tout', categorie: 'Catégorie', ref: 'Référence', fermer: 'Fermer', infos: 'Demander des informations',
@@ -311,7 +324,7 @@ ${alternates}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="${r}assets/style.css?v=25">
+<link rel="stylesheet" href="${r}assets/style.css?v=26">
 ${jsonld.map((j) => `<script type="application/ld+json">${JSON.stringify(j)}</script>`).join('\n')}
 </head>
 <body class="${clair ? 'entete-clair' : ''}">
@@ -503,9 +516,10 @@ for (const lg of LANGUES) {
   pages.push([lg, 'collection', {
     titre: `${t.collectionTitre} — ${NOM}`,
     description: t.collectionIntro,
-    apres: `<script>window.IN_COLLECTION = ${JSON.stringify({ langue: lg, titre: t.univers.collection, badge: X[lg].badge, ...COLL[lg] })};</script>
-<script src="../${PREFIXE[lg] ? '../' : ''}assets/pro-mots.js?v=4" defer></script>
-<script src="../${PREFIXE[lg] ? '../' : ''}assets/collection.js?v=3" defer></script>`,
+    apres: `<script>window.IN_COLLECTION = ${JSON.stringify({ langue: lg, titre: t.univers.collection, badge: X[lg].badge, ...CHOIX[lg], ...COLL[lg] })};</script>
+<script src="../${PREFIXE[lg] ? '../' : ''}assets/pro-mots.js?v=5" defer></script>
+<script src="../${PREFIXE[lg] ? '../' : ''}assets/modeles.js?v=1" defer></script>
+<script src="../${PREFIXE[lg] ? '../' : ''}assets/collection.js?v=4" defer></script>`,
     corps: (r, lien) => `
 <section class="tete-univers">
   <div class="tete-univers-image">${img(r, 'v26', t.collectionTitre, { grand: true, eager: true })}</div>
@@ -668,9 +682,10 @@ document.querySelectorAll('[data-filtre]').forEach(function (b) {
     description: t.proPageIntro,
     clair: true,
     // Le catalogue pro se charge apres connexion (assets/pro.js, fonction in-pro).
-    apres: `<script>window.IN_PRO = ${JSON.stringify({ langue: lg, ...PRO[lg] })};</script>
-<script src="../${PREFIXE[lg] ? '../' : ''}assets/pro-mots.js?v=4" defer></script>
-<script src="../${PREFIXE[lg] ? '../' : ''}assets/pro.js?v=4" defer></script>`,
+    apres: `<script>window.IN_PRO = ${JSON.stringify({ langue: lg, ...CHOIX[lg], ...PRO[lg] })};</script>
+<script src="../${PREFIXE[lg] ? '../' : ''}assets/pro-mots.js?v=5" defer></script>
+<script src="../${PREFIXE[lg] ? '../' : ''}assets/modeles.js?v=1" defer></script>
+<script src="../${PREFIXE[lg] ? '../' : ''}assets/pro.js?v=5" defer></script>`,
     corps: () => `
 <section class="page-texte" data-pro-accueil>
   <h1>${t.proPageTitre}</h1>
@@ -767,11 +782,11 @@ fs.writeFileSync(path.join(ICI, 'gestion', 'index.html'), `<!DOCTYPE html>
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../assets/style.css?v=25"><link rel="stylesheet" href="../assets/gestion.css?v=3">
+<link rel="stylesheet" href="../assets/style.css?v=26"><link rel="stylesheet" href="../assets/gestion.css?v=4">
 </head><body class="gestion">
 <div id="app"></div>
 <script>window.LOCWEB_CONFIG = { supabaseUrl: 'https://ibqawtgnucakzdldnitj.supabase.co', supabaseAnonKey: 'sb_publishable_rpLrUo4Cqnfl8zSohDqO0A_Q5Vkj2Hk' };</script>
-<script src="../assets/gestion.js?v=10" defer></script>
+<script src="../assets/gestion.js?v=11" defer></script>
 </body></html>
 `);
 fs.writeFileSync(path.join(ICI, 'robots.txt'), `User-agent: *\nAllow: /\nDisallow: /gestion/\n\nSitemap: ${URL_SITE}sitemap.xml\n`);

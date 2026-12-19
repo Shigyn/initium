@@ -439,3 +439,16 @@ body.menu-ouvert .entete { color: var(--noir); background: transparent; box-shad
 .contact-icone svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round }
 .contact-raccourci:hover .contact-icone, .contact-raccourci:focus-visible .contact-icone { background: var(--teck); color: #fff; border-color: var(--teck) }
 .contact-raccourci:hover > span:last-child { color: var(--teck) }
+
+/* ---------------- les choix d'un modele : taille, plateau, pieds, finition (2026-12-19) ---------------- */
+.choix { display: grid; gap: 16px; width: 100% }
+.choix-axe { display: grid; gap: 8px }
+.choix-axe p { margin: 0; text-transform: uppercase; letter-spacing: .1em; font-size: 11.5px; font-weight: 500; color: var(--gris) }
+.choix-axe > div { display: flex; flex-wrap: wrap; gap: 8px }
+.choix-axe button { border: 1px solid var(--pierre); background: #fff; color: var(--noir); min-height: 42px; padding: 8px 14px; font: 400 13.5px/1.3 var(--police); text-align: left; cursor: pointer; transition: border-color .3s var(--courbe) }
+.choix-axe button:hover { border-color: var(--gris) }
+.choix-axe button[aria-pressed="true"] { border-color: var(--noir); box-shadow: inset 0 0 0 1px var(--noir) }
+.choix-axe button:focus-visible { outline: 2px solid var(--teck); outline-offset: 2px }
+.choix-note { margin: 0; padding: 10px 14px; background: var(--sable); font-size: 13.5px; line-height: 1.5 }
+.pro-fiche .choix { gap: 12px }
+.pro-fiche .choix-axe button { min-height: 38px; padding: 6px 11px; font-size: 13px }
