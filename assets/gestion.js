@@ -196,11 +196,13 @@
       '<label>Nom<input name="nom" required value="' + esc(p.nom) + '"></label>' +
       '<label>Rubrique (Canapés, Tables… ou un nouveau nom pour en créer une)<input name="rubrique" list="g-liste-rubriques" value="' + esc(p.rubrique || '') + '"></label>' +
       '<datalist id="g-liste-rubriques">' + rubriques().map(function (r) { return '<option value="' + esc(r) + '">'; }).join('') + '</datalist>' +
-      '<fieldset class="g-choix"><legend>Modèle et choix du client</legend><p class="g-aide">Même modèle = une seule carte sur le site. Laissez vide pour un produit seul.</p>' +
+      '<fieldset class="g-choix"><legend>Modèle et choix du client</legend><p class="g-aide">Plusieurs versions d’un même meuble (tailles, pieds…) ? Donnez-leur le même nom de modèle : le site en fait une seule carte. Produit seul : laissez ce cadre vide.</p>' +
       '<label>Modèle (ex. Seville)<input name="modele" list="g-l-modele" value="' + esc(p.modele || '') + '"></label><div class="deux">' +
       [['taille', 'Taille'], ['plateau', 'Couleur du plateau'], ['pieds', 'Pieds'], ['finition', 'Finition (tissu, couleur)']].map(function (c) {
         return '<label>' + c[1] + '<input name="' + c[0] + '" list="g-l-' + c[0] + '" value="' + esc(p[c[0]] || '') + '"></label>';
       }).join('') + '</div>' +
+      '<button type="button" class="pro-lien g-tissu" data-tissu>Tissu au choix : mettre « Voir plaquette tissus »</button>' +
+      '<p class="g-aide">Avec ce bouton, le site affiche « Tissu au choix : voir le nuancier » au lieu des couleurs. Une seule fiche par taille suffit alors : supprimez les fiches qui ne changent que la couleur du tissu.</p>' +
       ['modele', 'taille', 'plateau', 'pieds', 'finition'].map(function (k) {
         return '<datalist id="g-l-' + k + '">' + valeurs(k).map(function (x) { return '<option value="' + esc(x) + '">'; }).join('') + '</datalist>';
       }).join('') + '</fieldset>' +
@@ -223,6 +225,7 @@
       var t = e.target;
       if (t === f || t.closest('[data-fermer]')) { f.remove(); return; }
       var en1 = t.closest('[data-enlever]'); if (en1) { photos.splice(+en1.getAttribute('data-enlever'), 1); majPhotos(); return; }
+      if (t.closest('[data-tissu]')) { form.elements.finition.value = 'Voir plaquette tissus'; form.elements.finition.focus(); return; }
       var pr = t.closest('[data-premiere]'); if (pr) { photos.unshift(photos.splice(+pr.getAttribute('data-premiere'), 1)[0]); majPhotos(); return; }
       if (t.closest('[data-supprimer]')) {
         if (!confirm('Supprimer « ' + p.nom + ' » du catalogue ? Les demandes déjà reçues le gardent.')) return;

@@ -445,6 +445,7 @@ body.menu-ouvert .entete { color: var(--noir); background: transparent; box-shad
 .choix-axe { display: grid; gap: 8px }
 .choix-axe p { margin: 0; text-transform: uppercase; letter-spacing: .1em; font-size: 11.5px; font-weight: 500; color: var(--gris) }
 .choix-axe > div { display: flex; flex-wrap: wrap; gap: 8px }
+.choix-nuancier { justify-self: start; color: var(--noir); font-size: 14px; text-decoration: underline; text-underline-offset: 3px }
 .choix-axe button { border: 1px solid var(--pierre); background: #fff; color: var(--noir); min-height: 42px; padding: 8px 14px; font: 400 13.5px/1.3 var(--police); text-align: left; cursor: pointer; transition: border-color .3s var(--courbe) }
 .choix-axe button:hover { border-color: var(--gris) }
 .choix-axe button[aria-pressed="true"] { border-color: var(--noir); box-shadow: inset 0 0 0 1px var(--noir) }

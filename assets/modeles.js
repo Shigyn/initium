@@ -8,6 +8,8 @@
   var COULEURS = { plateau: 1, pieds: 1 };
   var uniques = function (l, axe) { var r = []; l.forEach(function (p) { if (p[axe] && r.indexOf(p[axe]) === -1) r.push(p[axe]); }); return r; };
   var majuscule = function (t) { return t ? t.charAt(0).toUpperCase() + t.slice(1) : t; };
+  // « Voir plaquette tissus » (Olivier, 20/12) : pas un bouton, un lien vers le nuancier.
+  var PLAQUETTE = /plaquette|nuancier|stalen|swatch/i;
 
   // Plateau et pieds se combinent librement quand toutes les fiches de cette
   // taille ont la meme reference et le meme prix (la couleur n'y change rien).
@@ -75,6 +77,9 @@
       return '<div class="choix">' + m.axes.map(function (a) {
         var o = m.options(a, choix);
         if (!o.length) return '';
+        if (a === 'finition' && o.every(function (v) { return PLAQUETTE.test(v); })) {
+          return '<div class="choix-axe"><p>' + esc(T[a]) + '</p><a class="choix-nuancier" href="' + esc(T.nuancierUrl || '#') + '" target="_blank" rel="noopener">' + esc(T.tissu || 'Tissu au choix') + ' : ' + esc(T.nuancier || 'voir le nuancier') + '</a></div>';
+        }
         return '<div class="choix-axe" role="group" aria-label="' + esc(T[a]) + '"><p>' + esc(T[a]) + '</p><div>' + o.map(function (v) {
           return '<button type="button" data-axe="' + a + '" data-valeur="' + esc(v) + '" aria-pressed="' + (v === choix[a]) + '">' + esc(majuscule(dire(v))) + '</button>';
         }).join('') + '</div></div>';
@@ -82,7 +87,7 @@
     },
     // « Taille : Angle, Pieds : Teck »
     texte: function (m, choix, T, dire) {
-      return m.axes.filter(function (a) { return choix[a]; }).map(function (a) { return T[a] + ' : ' + majuscule(dire(choix[a])); }).join(', ');
+      return m.axes.filter(function (a) { return choix[a]; }).map(function (a) { return T[a] + ' : ' + (PLAQUETTE.test(choix[a]) ? (T.tissu || 'Tissu au choix') : majuscule(dire(choix[a]))); }).join(', ');
     },
     // Apres un redessin, le clavier retrouve le bouton qu'il vient d'utiliser.
     refocus: function (zone, axe, valeur) {
