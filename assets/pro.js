@@ -134,7 +134,7 @@
       return '<div class="pro-photo">' + (photos[0] ? '<img src="' + esc(photos[0]) + '" alt="' + esc(titre) + '" loading="lazy" data-principale>' : '') + '</div>' +
         (photos.length > 1 ? '<div class="pro-vignettes">' + photos.map(function (u, i) { return '<button type="button" data-vignette="' + esc(u) + '"' + (i ? '' : ' class="on"') + '><img src="' + esc(u) + '" alt="" loading="lazy"></button>'; }).join('') + '</div>' : '') +
         '<h3>' + esc(titre) + '</h3>' +
-        (m ? G.boutons(m, choix, T, dire, esc) : '') +
+        (m ? G.boutons(m, choix, T, dire, esc) : G.tissuSeul(p, T, esc)) +
         (!r.exacte ? '<p class="choix-note">' + esc(T.aConfirmer) + '</p>' : vues.autre ? '<p class="choix-note">' + esc(T.photoAutre) + '</p>' : '') +
         (p.details && r.exacte ? '<p class="pro-details">' + esc(p.details) + '</p>' : '') +
         (p.reference ? '<p class="pro-ref">' + esc(T.ref) + ' ' + esc(p.reference) + '</p>' : '') +

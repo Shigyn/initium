@@ -64,7 +64,13 @@
     return m;
   }
 
+  function nuancier(T, esc) {
+    return '<div class="choix-axe"><p>' + esc(T.finition) + '</p><a class="choix-nuancier" href="' + esc(T.nuancierUrl || '#') + '" target="_blank" rel="noopener">' + esc(T.tissu || 'Tissu au choix') + ' : ' + esc(T.nuancier || 'voir le nuancier') + '</a></div>';
+  }
+
   racine.IN_MODELES = {
+    // Un article seul en « Tissu au choix » (Olwen, Nerga...) : le meme lien, sans boutons.
+    tissuSeul: function (p, T, esc) { return PLAQUETTE.test(p.finition || '') ? '<div class="choix">' + nuancier(T, esc) + '</div>' : ''; },
     // Une carte par modele et par rubrique (le pouf Seville se trouve aussi dans
     // les poufs) ; la fiche ouverte donne toujours toutes les tailles du modele.
     // « principale » : la seule a montrer quand on regarde tout le catalogue.
@@ -86,9 +92,7 @@
       return '<div class="choix">' + m.axes.map(function (a) {
         var o = m.options(a, choix);
         if (!o.length) return '';
-        if (a === 'finition' && o.every(function (v) { return PLAQUETTE.test(v); })) {
-          return '<div class="choix-axe"><p>' + esc(T[a]) + '</p><a class="choix-nuancier" href="' + esc(T.nuancierUrl || '#') + '" target="_blank" rel="noopener">' + esc(T.tissu || 'Tissu au choix') + ' : ' + esc(T.nuancier || 'voir le nuancier') + '</a></div>';
-        }
+        if (a === 'finition' && o.every(function (v) { return PLAQUETTE.test(v); })) return nuancier(T, esc);
         return '<div class="choix-axe" role="group" aria-label="' + esc(T[a]) + '"><p>' + esc(T[a]) + '</p><div>' + o.map(function (v) {
           return '<button type="button" data-axe="' + a + '" data-valeur="' + esc(v) + '" aria-pressed="' + (v === choix[a]) + '">' + esc(majuscule(dire(v))) + '</button>';
         }).join('') + '</div></div>';

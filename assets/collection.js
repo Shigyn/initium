@@ -111,7 +111,7 @@
           '<p class="col-fil">' + esc(T.titre) + (p.rubrique ? ' · ' + esc(p.rubrique) : '') + '</p>' +
           '<h2>' + esc(titre) + '</h2>' +
           (p.prime && T.badge ? '<p class="col-badge col-badge-fiche">' + esc(T.badge) + ' · Love at first sight</p>' : '') +
-          (m ? G.boutons(m, courant.choix, T, dire, esc) : '') +
+          (m ? G.boutons(m, courant.choix, T, dire, esc) : G.tissuSeul(p, T, esc)) +
           (!exacte ? '<p class="choix-note">' + esc(T.aConfirmer) + '</p>' : vues.autre ? '<p class="choix-note">' + esc(T.photoAutre) + '</p>' : '') +
           '<dl class="col-carac">' +
             (p.rubrique ? '<div><dt>' + esc(T.categorie) + '</dt><dd>' + esc(p.rubrique) + '</dd></div>' : '') +
