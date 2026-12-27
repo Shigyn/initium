@@ -60,7 +60,7 @@
     produits.forEach(function (p) { if (rubs.indexOf(p.rubrique) === -1) rubs.push(p.rubrique); });
     l = l.map(function (p, i) { return [p, i]; }).sort(function (a, b) { return rubs.indexOf(a[0].rubrique) - rubs.indexOf(b[0].rubrique) || a[1] - b[1]; }).map(function (x) { return x[0]; });
     zone.querySelector('[data-grille]').innerHTML = l.map(function (c) {
-      var p = c.depart, m = c.modele, nom = m ? dire(m.nom) : p.nom, photo = (m && c.principale && ensembles[m.nom]) || p.photos[0];
+      var p = c.depart, m = c.modele, nom = m ? dire(m.nom) : p.nom, photo = (m && c.principale && ensembles[m.nom]) || (m ? m.photosDe(p) : p).photos[0];
       return '<a class="col-carte" href="#p-' + esc(p.id) + '" data-fiche="' + esc(p.id) + '">' +
         '<span class="col-photo">' + (photo ? '<img src="' + esc(photo) + '" alt="' + esc(nom) + '" loading="lazy" decoding="async">' : '') + '</span>' +
         (p.prime && T.badge ? '<span class="col-badge">' + esc(T.badge) + '</span>' : '') +
@@ -94,8 +94,8 @@
   // ensemble : la photo d'ensemble d'abord (a l'ouverture) ; ensuite, celle de la version choisie.
   function montrer(p, exacte, ensemble) {
     var id = p.id, m = courant && courant.m, titre = m ? dire(m.nom) : p.nom;
-    var photoEns = m && ensembles[m.nom], photos = (photoEns ? [photoEns] : []).concat(p.photos);
-    var premiere = photoEns && !ensemble && p.photos.length ? 1 : 0;
+    var photoEns = m && ensembles[m.nom], vues = m ? m.photosDe(p) : { photos: p.photos }, photos = (photoEns ? [photoEns] : []).concat(vues.photos);
+    var premiere = photoEns && !ensemble && vues.photos.length ? 1 : 0;
     var demande = (m ? titre + ' – ' + G.texte(m, courant.choix, T, dire) : p.nom) + (p.reference ? ' (' + T.ref + ' ' + p.reference + ')' : '');
     fiche.setAttribute('aria-label', titre);
     fiche.innerHTML =
@@ -112,7 +112,7 @@
           '<h2>' + esc(titre) + '</h2>' +
           (p.prime && T.badge ? '<p class="col-badge col-badge-fiche">' + esc(T.badge) + ' · Love at first sight</p>' : '') +
           (m ? G.boutons(m, courant.choix, T, dire, esc) : '') +
-          (exacte ? '' : '<p class="choix-note">' + esc(T.aConfirmer) + '</p>') +
+          (!exacte ? '<p class="choix-note">' + esc(T.aConfirmer) + '</p>' : vues.autre ? '<p class="choix-note">' + esc(T.photoAutre) + '</p>' : '') +
           '<dl class="col-carac">' +
             (p.rubrique ? '<div><dt>' + esc(T.categorie) + '</dt><dd>' + esc(p.rubrique) + '</dd></div>' : '') +
             (p.reference ? '<div><dt>' + esc(T.ref) + '</dt><dd>' + esc(p.reference) + '</dd></div>' : '') +

@@ -192,15 +192,18 @@ const CHOIX = {
   fr: { taille: 'Taille', plateau: 'Plateau', pieds: 'Pieds', finition: 'Finition',
     pluriels: { taille: 'tailles', plateau: 'plateaux', pieds: 'choix de pieds', finition: 'finitions' },
     tissu: 'Tissu au choix', nuancier: 'voir le nuancier',
-    aConfirmer: 'Combinaison sur demande : la photo montre une version proche, disponibilité à confirmer avec Initium³.' },
+    aConfirmer: 'Combinaison sur demande : la photo montre une version proche, disponibilité à confirmer avec Initium³.',
+    photoAutre: 'La photo montre ce modèle dans une autre couleur.' },
   nl: { taille: 'Afmeting', plateau: 'Blad', pieds: 'Poten', finition: 'Afwerking',
     pluriels: { taille: 'afmetingen', plateau: 'bladen', pieds: 'soorten poten', finition: 'afwerkingen' },
     tissu: 'Stof naar keuze', nuancier: 'bekijk de stalenkaart',
-    aConfirmer: 'Combinatie op aanvraag: de foto toont een gelijkaardige versie, beschikbaarheid te bevestigen met Initium³.' },
+    aConfirmer: 'Combinatie op aanvraag: de foto toont een gelijkaardige versie, beschikbaarheid te bevestigen met Initium³.',
+    photoAutre: 'De foto toont dit model in een andere kleur.' },
   en: { taille: 'Size', plateau: 'Top', pieds: 'Legs', finition: 'Finish',
     pluriels: { taille: 'sizes', plateau: 'tops', pieds: 'leg options', finition: 'finishes' },
     tissu: 'Fabric of your choice', nuancier: 'see the fabric swatches',
-    aConfirmer: 'Combination on request: the photo shows a similar version, availability to be confirmed with Initium³.' },
+    aConfirmer: 'Combination on request: the photo shows a similar version, availability to be confirmed with Initium³.',
+    photoAutre: 'The photo shows this model in another colour.' },
 };
 
 /* ---------- la collection publique (2026-11-05) : textes de assets/collection.js ---------- */
@@ -520,9 +523,9 @@ for (const lg of LANGUES) {
     titre: `${t.collectionTitre} — ${NOM}`,
     description: t.collectionIntro,
     apres: `<script>window.IN_COLLECTION = ${JSON.stringify({ langue: lg, titre: t.univers.collection, badge: X[lg].badge, nuancierUrl: '/' + chemin(lg, 'telechargements') + '#tissus', ...CHOIX[lg], ...COLL[lg] })};</script>
-<script src="../${PREFIXE[lg] ? '../' : ''}assets/pro-mots.js?v=5" defer></script>
-<script src="../${PREFIXE[lg] ? '../' : ''}assets/modeles.js?v=2" defer></script>
-<script src="../${PREFIXE[lg] ? '../' : ''}assets/collection.js?v=4" defer></script>`,
+<script src="../${PREFIXE[lg] ? '../' : ''}assets/pro-mots.js?v=6" defer></script>
+<script src="../${PREFIXE[lg] ? '../' : ''}assets/modeles.js?v=3" defer></script>
+<script src="../${PREFIXE[lg] ? '../' : ''}assets/collection.js?v=5" defer></script>`,
     corps: (r, lien) => `
 <section class="tete-univers">
   <div class="tete-univers-image">${img(r, 'v26', t.collectionTitre, { grand: true, eager: true })}</div>
@@ -686,9 +689,9 @@ document.querySelectorAll('[data-filtre]').forEach(function (b) {
     clair: true,
     // Le catalogue pro se charge apres connexion (assets/pro.js, fonction in-pro).
     apres: `<script>window.IN_PRO = ${JSON.stringify({ langue: lg, nuancierUrl: '/' + chemin(lg, 'telechargements') + '#tissus', ...CHOIX[lg], ...PRO[lg] })};</script>
-<script src="../${PREFIXE[lg] ? '../' : ''}assets/pro-mots.js?v=5" defer></script>
-<script src="../${PREFIXE[lg] ? '../' : ''}assets/modeles.js?v=2" defer></script>
-<script src="../${PREFIXE[lg] ? '../' : ''}assets/pro.js?v=5" defer></script>`,
+<script src="../${PREFIXE[lg] ? '../' : ''}assets/pro-mots.js?v=6" defer></script>
+<script src="../${PREFIXE[lg] ? '../' : ''}assets/modeles.js?v=3" defer></script>
+<script src="../${PREFIXE[lg] ? '../' : ''}assets/pro.js?v=6" defer></script>`,
     corps: () => `
 <section class="page-texte" data-pro-accueil>
   <h1>${t.proPageTitre}</h1>

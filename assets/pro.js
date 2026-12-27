@@ -127,14 +127,15 @@
       var m = c.modele, choix = m && choixDe(c), r = m ? m.fiche(choix) : { p: c.depart, exacte: true }, p = r.p;
       var titre = m ? dire(m.nom) : p.nom, ens = m && ensembles[m.nom];
       // La photo d'ensemble tant que rien n'est choisi, puis celle de la version.
-      var photos = !ens ? p.photos : etats[c.cle] || c.vise || !c.principale ? p.photos.concat(ens) : [ens].concat(p.photos);
+      var vues = m ? m.photosDe(p) : { photos: p.photos };
+      var photos = !ens ? vues.photos : etats[c.cle] || c.vise || !c.principale ? vues.photos.concat(ens) : [ens].concat(vues.photos);
       var sur = r.exacte ? '' : G.texte(m, choix, T, dire);
       var dans = panier.some(function (x) { return x.id === p.id && (x.choix || '') === sur; });
       return '<div class="pro-photo">' + (photos[0] ? '<img src="' + esc(photos[0]) + '" alt="' + esc(titre) + '" loading="lazy" data-principale>' : '') + '</div>' +
         (photos.length > 1 ? '<div class="pro-vignettes">' + photos.map(function (u, i) { return '<button type="button" data-vignette="' + esc(u) + '"' + (i ? '' : ' class="on"') + '><img src="' + esc(u) + '" alt="" loading="lazy"></button>'; }).join('') + '</div>' : '') +
         '<h3>' + esc(titre) + '</h3>' +
         (m ? G.boutons(m, choix, T, dire, esc) : '') +
-        (r.exacte ? '' : '<p class="choix-note">' + esc(T.aConfirmer) + '</p>') +
+        (!r.exacte ? '<p class="choix-note">' + esc(T.aConfirmer) + '</p>' : vues.autre ? '<p class="choix-note">' + esc(T.photoAutre) + '</p>' : '') +
         (p.details && r.exacte ? '<p class="pro-details">' + esc(p.details) + '</p>' : '') +
         (p.reference ? '<p class="pro-ref">' + esc(T.ref) + ' ' + esc(p.reference) + '</p>' : '') +
         '<div class="pro-prix">' + (p.prix_pro_cents != null

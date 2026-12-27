@@ -52,6 +52,15 @@
       var p = fiches.reduce(function (x, y) { return note(y) > note(x) ? y : x; });
       return { p: p, exacte: AXES.every(function (a) { return (p[a] || '') === (choix[a] || ''); }) };
     };
+
+    // Une version sans photo a elle (27/12) : celles de la version la plus proche,
+    // signalees « autre: true » pour que la page le dise au visiteur.
+    m.photosDe = function (p) {
+      if (p.photos.length) return { photos: p.photos, autre: false };
+      var note = function (x) { return AXES.reduce(function (n, a, i) { return n + ((x[a] || '') === (p[a] || '') ? Math.pow(2, AXES.length - i) : 0); }, 0); };
+      var l = fiches.filter(function (x) { return x.photos.length; });
+      return l.length ? { photos: l.reduce(function (x, y) { return note(y) > note(x) ? y : x; }).photos, autre: true } : { photos: [], autre: false };
+    };
     return m;
   }
 

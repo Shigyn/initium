@@ -22,6 +22,12 @@
     [/^White Gray Ceramic$/i, 'Céramique blanc-gris', 'Keramiek wit-grijs', 'White-grey ceramic'],
     [/^Black Ceramic$/i, 'Céramique noire', 'Zwart keramiek', 'Black ceramic'],
     [/^Alu light beige$/i, 'Alu beige clair', 'Alu lichtbeige', 'Light beige aluminium'],
+    // Olivier, 27/12 : Salta et Fish Bone
+    [/\bBlanc marbré/gi, 'Blanc marbré', 'Wit gemarmerd', 'White marbled'],
+    [/\bGris marbré/gi, 'Gris marbré', 'Grijs gemarmerd', 'Grey marbled'],
+    [/\bAlu blanc\b/gi, 'Alu blanc', 'Alu wit', 'White aluminium'],
+    [/\bAlu noir\b/gi, 'Alu noir', 'Alu zwart', 'Black aluminium'],
+    [/\bAlu anthracite\b/gi, 'Alu anthracite', 'Alu antraciet', 'Anthracite aluminium'],
     [/^Chinon table$/, 'Chinon Table', 'Chinon Tafel', 'Chinon Table'],
     [/^Lampadaire solaire$/, 'Lampadaire solaire', 'Solar vloerlamp', 'Solar floor lamp'],
     [/^Tapis$/, 'Tapis', 'Tapijt', 'Rug'],
