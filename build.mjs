@@ -523,8 +523,8 @@ for (const lg of LANGUES) {
     titre: `${t.collectionTitre} — ${NOM}`,
     description: t.collectionIntro,
     apres: `<script>window.IN_COLLECTION = ${JSON.stringify({ langue: lg, titre: t.univers.collection, badge: X[lg].badge, nuancierUrl: '/' + chemin(lg, 'telechargements') + '#tissus', ...CHOIX[lg], ...COLL[lg] })};</script>
-<script src="../${PREFIXE[lg] ? '../' : ''}assets/pro-mots.js?v=6" defer></script>
-<script src="../${PREFIXE[lg] ? '../' : ''}assets/modeles.js?v=4" defer></script>
+<script src="../${PREFIXE[lg] ? '../' : ''}assets/pro-mots.js?v=7" defer></script>
+<script src="../${PREFIXE[lg] ? '../' : ''}assets/modeles.js?v=5" defer></script>
 <script src="../${PREFIXE[lg] ? '../' : ''}assets/collection.js?v=6" defer></script>`,
     corps: (r, lien) => `
 <section class="tete-univers">
@@ -689,8 +689,8 @@ document.querySelectorAll('[data-filtre]').forEach(function (b) {
     clair: true,
     // Le catalogue pro se charge apres connexion (assets/pro.js, fonction in-pro).
     apres: `<script>window.IN_PRO = ${JSON.stringify({ langue: lg, nuancierUrl: '/' + chemin(lg, 'telechargements') + '#tissus', ...CHOIX[lg], ...PRO[lg] })};</script>
-<script src="../${PREFIXE[lg] ? '../' : ''}assets/pro-mots.js?v=6" defer></script>
-<script src="../${PREFIXE[lg] ? '../' : ''}assets/modeles.js?v=4" defer></script>
+<script src="../${PREFIXE[lg] ? '../' : ''}assets/pro-mots.js?v=7" defer></script>
+<script src="../${PREFIXE[lg] ? '../' : ''}assets/modeles.js?v=5" defer></script>
 <script src="../${PREFIXE[lg] ? '../' : ''}assets/pro.js?v=7" defer></script>`,
     corps: () => `
 <section class="page-texte" data-pro-accueil>

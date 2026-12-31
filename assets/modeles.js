@@ -64,6 +64,12 @@
     return m;
   }
 
+  // Des references de tissu (« Gris WH230216-1A ») : l'axe s'appelle « Tissu », pas « Finition ».
+  function titreAxe(m, a, T, dire) {
+    var t = a === 'finition' && m.fiches.every(function (p) { return /WH\d/.test(p[a] || ''); });
+    return t ? dire('Tissu :').replace(/\s*:$/, '') : T[a];
+  }
+
   function nuancier(T, esc) {
     return '<div class="choix-axe"><p>' + esc(T.finition) + '</p><a class="choix-nuancier" href="' + esc(T.nuancierUrl || '#') + '" target="_blank" rel="noopener">' + esc(T.tissu || 'Tissu au choix') + ' : ' + esc(T.nuancier || 'voir le nuancier') + '</a></div>';
   }
@@ -93,14 +99,14 @@
         var o = m.options(a, choix);
         if (!o.length) return '';
         if (a === 'finition' && o.every(function (v) { return PLAQUETTE.test(v); })) return nuancier(T, esc);
-        return '<div class="choix-axe" role="group" aria-label="' + esc(T[a]) + '"><p>' + esc(T[a]) + '</p><div>' + o.map(function (v) {
+        return '<div class="choix-axe" role="group" aria-label="' + esc(titreAxe(m, a, T, dire)) + '"><p>' + esc(titreAxe(m, a, T, dire)) + '</p><div>' + o.map(function (v) {
           return '<button type="button" data-axe="' + a + '" data-valeur="' + esc(v) + '" aria-pressed="' + (v === choix[a]) + '">' + esc(majuscule(dire(v))) + '</button>';
         }).join('') + '</div></div>';
       }).join('') + '</div>';
     },
     // « Taille : Angle, Pieds : Teck »
     texte: function (m, choix, T, dire) {
-      return m.axes.filter(function (a) { return choix[a]; }).map(function (a) { return T[a] + ' : ' + (PLAQUETTE.test(choix[a]) ? (T.tissu || 'Tissu au choix') : majuscule(dire(choix[a]))); }).join(', ');
+      return m.axes.filter(function (a) { return choix[a]; }).map(function (a) { return titreAxe(m, a, T, dire) + ' : ' + (PLAQUETTE.test(choix[a]) ? (T.tissu || 'Tissu au choix') : majuscule(dire(choix[a]))); }).join(', ');
     },
     // Apres un redessin, le clavier retrouve le bouton qu'il vient d'utiliser.
     refocus: function (zone, axe, valeur) {

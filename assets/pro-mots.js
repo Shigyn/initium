@@ -28,6 +28,11 @@
     [/\bAlu blanc\b/gi, 'Alu blanc', 'Alu wit', 'White aluminium'],
     [/\bAlu noir\b/gi, 'Alu noir', 'Alu zwart', 'Black aluminium'],
     [/\bAlu anthracite\b/gi, 'Alu anthracite', 'Alu antraciet', 'Anthracite aluminium'],
+    // Les tissus de l'Olwen (Olivier, 30/12) : couleur puis reference du tissu
+    [/^Crème (?=WH\d)/, 'Crème ', 'Crème ', 'Cream '],
+    [/^Gris (?=WH\d)/, 'Gris ', 'Grijs ', 'Grey '],
+    [/^Moutarde (?=WH\d)/, 'Moutarde ', 'Mosterdgeel ', 'Mustard '],
+    [/^Brun (?=WH\d)/, 'Brun ', 'Bruin ', 'Brown '],
     [/^Chinon table$/, 'Chinon Table', 'Chinon Tafel', 'Chinon Table'],
     [/^Lampadaire solaire$/, 'Lampadaire solaire', 'Solar vloerlamp', 'Solar floor lamp'],
     [/^Tapis$/, 'Tapis', 'Tapijt', 'Rug'],
