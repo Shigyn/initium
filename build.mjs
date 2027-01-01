@@ -78,7 +78,7 @@ const T = {
     voirShowroom: 'Envie de voir ces pièces en vrai ?', visiter: 'Visiter le showroom',
     showroomTitre: 'Le showroom', showroomAccroche: 'Asseyez-vous, touchez les matières, composez votre salon.',
     showroomTexte: 'Nos collections intérieur et extérieur sont exposées en périphérie de Bruxelles. Venez comparer les tissus, les finitions de teck et les compositions modulables, avec les conseils de notre équipe.',
-    adresse: 'Adresse', horaires: 'Horaires', ouverture: 'Du mardi au samedi, de 11 h à 18 h', pays: 'Belgique', rdv: 'Prendre rendez-vous',
+    visites: 'Visites', surRdv: 'Uniquement sur rendez-vous', pays: 'Belgique', rdv: 'Prendre rendez-vous',
     proPageTitre: 'Espace professionnel', proPageIntro: 'Réservé aux architectes, décorateurs, revendeurs et professionnels de l’hôtellerie. Vos prix professionnels s’affichent avec votre code d’accès, et vous pouvez nous envoyer vos demandes de commande directement depuis le catalogue.',
     code: 'Code d’accès', voirPrix: 'Voir les prix', codeNote: 'Aperçu : l’accès par code sera activé à la mise en ligne.',
     demanderCode: 'Demander un code d’accès', demanderCodeTexte: 'Remplissez ce formulaire : nous vérifions votre activité et vous envoyons votre code personnel.',
@@ -115,7 +115,7 @@ const T = {
     voirShowroom: 'Deze stukken in het echt bekijken?', visiter: 'Bezoek de showroom',
     showroomTitre: 'De showroom', showroomAccroche: 'Kom zitten, voel de materialen, stel uw salon samen.',
     showroomTexte: 'Onze binnen- en buitencollecties staan opgesteld in de rand rond Brussel. Vergelijk de stoffen, de teakafwerkingen en de modulaire opstellingen, met het advies van ons team.',
-    adresse: 'Adres', horaires: 'Openingsuren', ouverture: 'Van dinsdag tot zaterdag, van 11 tot 18 uur', pays: 'België', rdv: 'Afspraak maken',
+    visites: 'Bezoek', surRdv: 'Enkel op afspraak', pays: 'België', rdv: 'Afspraak maken',
     proPageTitre: 'Professionele ruimte', proPageIntro: 'Voorbehouden aan architecten, decorateurs, verdelers en professionals uit de horeca. Uw professionele prijzen verschijnen met uw toegangscode, en u kunt ons uw bestelaanvragen rechtstreeks vanuit de catalogus sturen.',
     code: 'Toegangscode', voirPrix: 'Prijzen bekijken', codeNote: 'Voorvertoning: de toegang met code wordt geactiveerd bij de lancering.',
     demanderCode: 'Een toegangscode aanvragen', demanderCodeTexte: 'Vul dit formulier in: wij controleren uw activiteit en sturen u uw persoonlijke code.',
@@ -152,7 +152,7 @@ const T = {
     voirShowroom: 'Want to see these pieces in person?', visiter: 'Visit the showroom',
     showroomTitre: 'The showroom', showroomAccroche: 'Sit down, feel the materials, design your living space.',
     showroomTexte: 'Our indoor and outdoor collections are on display on the outskirts of Brussels. Compare fabrics, teak finishes and modular layouts, with advice from our team.',
-    adresse: 'Address', horaires: 'Opening hours', ouverture: 'Tuesday to Saturday, 11 am to 6 pm', pays: 'Belgium', rdv: 'Book a visit',
+    visites: 'Visits', surRdv: 'By appointment only', pays: 'Belgium', rdv: 'Book a visit',
     proPageTitre: 'Trade area', proPageIntro: 'Reserved for architects, interior designers, resellers and hospitality professionals. Your trade prices appear with your access code, and you can send us order requests directly from the catalogue.',
     code: 'Access code', voirPrix: 'See prices', codeNote: 'Preview: code access will be enabled at launch.',
     demanderCode: 'Request an access code', demanderCodeTexte: 'Fill in this form: we check your business and send you your personal code.',
@@ -397,7 +397,7 @@ for (const lg of LANGUES) {
     description: t.descSite,
     jsonld: [{ '@context': 'https://schema.org', '@type': 'FurnitureStore', name: NOM, alternateName: ['Initium3', 'Outlet Design In Out'],
       url: URL_SITE + PREFIXE[lg], image: `${URL_SITE}photos/v03.webp`, areaServed: 'BE', award: 'Brussels Balthazar 2026, 3e place, catégorie Love at first sight (canapé Olwen)',
-      address: { '@type': 'PostalAddress', streetAddress: 'Bergensesteenweg 456', postalCode: '1600', addressLocality: 'Sint-Pieters-Leeuw', addressCountry: 'BE' }, telephone: TEL_LIEN, email: EMAIL, openingHoursSpecification: [{ '@type': 'OpeningHoursSpecification', dayOfWeek: ['Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'], opens: '11:00', closes: '18:00' }], sameAs: ['https://www.facebook.com/profile.php?id=61589969791042'] }],
+      address: { '@type': 'PostalAddress', addressCountry: 'BE' }, telephone: TEL_LIEN, email: EMAIL, sameAs: ['https://www.facebook.com/profile.php?id=61589969791042'] }],
     corps: (r, lien) => `
 <section class="ouverture" data-ouverture>
   ${['v03', 'v24', 'v16', 'v01'].map((id, i) => `<div class="diapo${i === 0 ? ' active' : ''}">${img(r, id, '', { grand: true, eager: i === 0 })}</div>`).join('')}
@@ -563,8 +563,7 @@ for (const lg of LANGUES) {
     <div class="reveler">
       <p>${t.showroomTexte}</p>
       <dl class="infos">
-        <div><dt>${t.adresse}</dt><dd><a href="https://www.google.com/maps/search/?api=1&amp;query=Bergensesteenweg+456+1600+Sint-Pieters-Leeuw" target="_blank" rel="noopener">Bergensesteenweg 456<br>1600 Sint-Pieters-Leeuw</a><br>${t.pays}</dd></div>
-        <div><dt>${t.horaires}</dt><dd>${t.ouverture}</dd></div>
+        <div><dt>${t.visites}</dt><dd>${t.surRdv}</dd></div>
       </dl>
       <a class="lien-maj" href="${lien(lg, 'contact')}">${t.rdv}</a>
     </div>
@@ -661,7 +660,6 @@ document.querySelectorAll('[data-filtre]').forEach(function (b) {
     <article class="agent agent-siege">
       <p class="agent-pays">${t.siege} · ${t.pays}</p>
       <h2 class="agent-nom">${NOM}</h2>
-      <p>Bergensesteenweg 456<br>1600 Sint-Pieters-Leeuw</p>
       <a class="lien-maj" href="${lien(lg, 'contact')}">${t.ecrire}</a>
     </article>
     ${AGENTS.map((a) => `<article class="agent" data-pays="${esc(a.pays)}">
